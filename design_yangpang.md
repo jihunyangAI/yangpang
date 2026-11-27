@@ -181,3 +181,4 @@
 - 공통 부품 추가: `components/EmptyState`, `components/AuthFrame`, `components/client/Tabs`, `components/holiday/{HolidayHero,GiftGuide}`.
 - 상태 배지 색 규칙(관리자·셀러): 성공 fresh / 대기 gold / 위험 brand / 진행 sea / 그 외 gray.
 - 사진 빈칸 문제는 실제로는 지연 로딩(스크롤 전 미표시)이었고 깨진 이미지는 없었음.
+- 2026-11-28 사용자 요청으로 홈 히어로 바탕을 상록 → **다홍 무늬**(`.yp-hero-red`: 다홍 그라데이션 + 옅은 눈 결정·별 무늬)로 바꾸고, **산타 썰매 애니메이션**(`components/holiday/SantaSleigh.tsx`, 직접 그린 크림색 실루엣 + 금색 고삐·반짝이 꼬리) 추가. PC는 오른쪽 위 하늘에서 선물 사진 뒤를 지나 가운데로 내려오며 사라지고(15초 반복), 모바일은 글자 위에 비워 둔 하늘 띠만 가로지름(13초). 제목 글자는 가리지 않게 경로를 잡음. reduced-motion이면 오른쪽 위에 멈춘 채 표시. 버튼은 흰 바탕 + 다홍 글자.
