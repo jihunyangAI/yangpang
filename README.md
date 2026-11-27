@@ -4,8 +4,21 @@
 
 - 기획서: [`yangpang.md`](yangpang.md)
 - 레퍼런스 분석: [`reference/coupang.md`](reference/coupang.md)
+- 디자인 개편 계획: [`design_yangpang.md`](design_yangpang.md)
 
-## 화면
+## 상시 데모: Next.js 버전
+
+같은 기능을 Next.js로 다시 만들어 Vercel에 배포했습니다. PC를 꺼도 늘 같은 주소로 열립니다.
+
+- **데모: https://yangpang-seven.vercel.app**
+- 코드: [jihunyangAI/yangpang-next](https://github.com/jihunyangAI/yangpang-next)
+- 새 디자인(크랜베리·쿨그레이·Pretendard)과 홀리데이 시즌 테마(극장 커튼·함박눈·산타 썰매·선물 가이드)는 Next.js 버전에 적용되어 있습니다. 아래 "화면"은 Java 버전(이전 디자인)입니다.
+
+| 홈 (홀리데이 시즌) | 모바일 |
+|---|---|
+| ![Next.js 버전 홈](docs/screenshots/next-home.jpg) | <img src="docs/screenshots/next-mobile-home.jpg" width="260" alt="Next.js 버전 모바일 홈"> |
+
+## 화면 (Java 버전)
 
 | 홈 | 카테고리 · 기획전 |
 |---|---|
