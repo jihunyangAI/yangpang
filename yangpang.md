@@ -852,3 +852,28 @@ yangpang/
 3. 새로 필요해지는 실험이 있으면 이 문서에 먼저 정하고(사용자 확정) 같은 방식(화면 + DB 마이그레이션 + 가짜 데이터 + 단위 테스트 + 화면·흐름 검사)으로 추가
 
 **지난 결정 기록**: 1~14장과 12장 "구현 중 정한 것"에 단계별로 남김. 정해진 진행 방식: 큰 결정은 사용자가 확정, 2026-11-20 이후 사용자가 "물어보지 말고 진행"을 지시한 범위는 Claude가 정하고 기록·보고
+
+---
+
+## 16. Vercel 배포용 Next.js 버전 (2026-11-27 시작)
+
+사용자 요구: "무료 · 카드 등록 없음 · PC를 꺼도 동작 · 24시간 같은 주소" + "지금 버전과 똑같이 모든 기능". Java Spring은 Vercel에 못 올라가서(상시 서버·스케줄러 필요) 같은 기능을 Next.js로 한 벌 더 만든다. 기존 Java 버전은 그대로 둔다.
+
+| 항목 | 결정 |
+|---|---|
+| 위치 | `C:\claude_test\yangpang-next` (별도 저장소) |
+| 구성 | Next.js 16 (App Router) + TypeScript + Tailwind v4 (Java 버전 app.css 그대로) + postgres.js |
+| DB | **Java 버전과 같은 스키마·데이터를 그대로** 사용 (pg_dump로 복사, V1~V31 + `db/next-extra.sql`의 sim_tick·sim_job). 배포 DB는 Vercel 마켓플레이스의 Neon 무료(카드 불필요, 1GB). 로컬 개발 DB는 같은 컨테이너 안의 `yangpang_next` |
+| 로그인 | 서명한 쿠키(JWT, 회원 id만) + 요청마다 DB에서 등급·역할 확인. 비밀번호는 Java와 같은 `{bcrypt}` 형식 |
+| 세션 대신 쿠키 | 비회원 장바구니(`yp_guest_cart`), 주문서 상품(`yp_checkout`), 한 번짜리 알림(`yp_flash`), 파트너스(`yp_aff`) |
+| 시뮬레이터 | 상시 서버가 없으므로 **화면 요청이 올 때 응답 뒤(after)에 밀린 작업을 따라잡는다** (최대 5초에 한 번, DB `sim_tick`으로 동시 실행 방지). 10분·30분 주기 작업은 `sim_job`에 마지막 실행 시각 기록. 배송 단계는 원래 일어났어야 할 시각으로 기록되므로 결과는 Java와 같다 |
+| 검색 | Meilisearch 대신 PostgreSQL. 동의어(search_synonym)와 오타 교정(3글자 1개·7글자 2개 편집 거리, 상품명·브랜드·카테고리 단어 사전)을 앱에서 처리. 예: "청소가" → 18개로 Java(Meilisearch)와 같음 |
+| 특가 교체 | java.util.Random과 같은 난수열을 구현해 같은 날 같은 특가가 뽑히게 함 |
+| AI | 공식 `@anthropic-ai/sdk`, 모델·effort low·대체 모델·캐싱 설정 Java와 같음. 키가 없으면 꺼짐 |
+| htmx 부분 갱신 | 서버 액션 + 화면 새로고침(router.refresh)으로 같은 동작 |
+| 배포 (2026-11-28) | Vercel Hobby 프로젝트 `yangpang`, 고정 주소 **https://yangpang-seven.vercel.app**. Neon 무료 DB `yangpang-db`(싱가포르 sin1), 함수 지역도 `vercel.json`으로 sin1에 맞춤. 로컬 `yangpang_next`를 pg_restore로 옮김. `SESSION_SECRET`·`AD_SECRET`은 무작위 값으로 Vercel 환경변수에만 둠. 처음엔 CLI(`vercel deploy --prod`)로 배포. 2026-11-28 공개 저장소 **github.com/jihunyangAI/yangpang-next** 를 만들고 Vercel에 연결 → 이제 `main`에 push하면 자동 배포 (커밋 이메일은 noreply로 통일) |
+| 진행 | 1단계(홈·검색·목록·상품 상세·장바구니·주문/모의 결제·주문 조회) 완료 → 2단계(특가·랭킹·프레시·직구·리퍼·브랜드·기획전·양팡플러스·출석·이미지 검색·선물·파트너스·회원가입/계정 찾기/성인 인증·404, 마이양팡 전체·취소/반품/교환·배송지·알림·메일함·고객센터·AI 채팅) 2026-11-28 완료·배포 → 3단계(셀러센터 13화면·관리자 26화면) 2026-11-28 완료·배포. **Java 버전의 모든 화면 이식 끝** |
+| 화면 틀 | 쇼핑 화면은 `src/app/(shop)/` 그룹(머리말·꼬리말·AI 채팅), 셀러센터는 `seller/layout.tsx`(승인된 판매자만 사이드바, 신청·대기는 쇼핑 틀), 관리자는 `admin/layout.tsx`(ADMIN만, 데모 안내 띠 없음 — Java와 같음) |
+| 디자인 v2 (2026-11-28) | design_yangpang.md 대로 전면 개편 + 성탄 시즌 테마(11/20~12/26 07시 자동, 관리자 > 운영 기준값 SEASON_THEME으로 강제 켜기/끄기). 홈 히어로·선물 가이드·`/holiday` |
+| 3단계 차이 | 셀러 상품 등록은 htmx 대신 클라이언트 폼 + 서버 액션(속성 칸도 서버 액션으로 불러옴). 판매자가 아닌 회원이 /seller/** 에 가면 403 대신 /seller로 보냄. 동의어·카테고리·정책 수정은 처리한 서버 인스턴스의 캐시만 바로 비우고, 다른 Vercel 인스턴스는 30초~2분 뒤 반영 |
+| 2단계 차이 | 세션이 없어서: 휴대폰 인증·계정 찾기 상태는 서명 쿠키(`lib/signed-cookie.ts`), AI 채팅 대화는 브라우저 sessionStorage에 두고 서버가 검증. 이미지 검색 업로드는 브라우저에서 64×64 색 분포만 계산해 보냄(사진은 서버로 안 감). /about·/terms·/privacy는 Java처럼 404 |
